@@ -1,64 +1,53 @@
-# In einem eigenen Google-Drive-Ordner veröffentlichen
+# Drive-Protokoll für Agenten
 
-Erstelle einen neuen privaten Ordner in deinem Drive. Für `FOLDER_ID`
-verwende die ID aus dessen URL. Speichere den Ordnerlink für den späteren
-Aufruf. Die folgenden Befehle laufen aus dem sauberen Git-Checkout des
-neutralen Repos oder einem entpackten, verifizierten Laufzeitpaket. Neben dem Repo liegt hier `finanzplan-daten` mit der
-Arbeits-DB und den Veröffentlichungsordnern.
+## Ziel und Zugriff prüfen
+
+Der Auftrag muss den privaten Drive-Ordner eindeutig bestimmen. Verwende die ID aus dessen URL als `FOLDER_ID`. Verifiziere die Elternordner und Dateinamen über Drive-Metadaten. Für Leseaufträge brauchst du Originaldownloads und Python. Zur Veröffentlichung kommen Upload neuer Dateien und gegebenenfalls das Ersetzen des bestehenden Pointers per Datei-ID hinzu. Erstelle keine öffentlichen Links und ändere keine Freigaben als Teil der Veröffentlichung.
+
+Arbeite mit genau einem Writer. Der Bytevergleich vor dem Umschalten erkennt einen zwischenzeitlichen Wechsel, bildet aber keine atomare Sperre. Nutze ein leeres lokales Ziel für jede Veröffentlichung und jedes Readback. Behalte den vorigen Stand und seine Artefakte.
+
+## Bestehenden Stand laden
+
+1. Ermittle `instance.current.json` direkt im angegebenen Ordner. Bei doppeltem Namen oder unklarer Zuordnung abbrechen. Lade die Originalbytes, sichere sie zum Vergleich und lese Instanz-ID, Ordner-ID, Veröffentlichungs-ID und Datenrevision.
+2. Lade das im Pointer per `file_id` referenzierte Manifest. Prüfe Dateiname, Größe und SHA-256 gegen den Pointer und den Elternordner in Drive. Lade genau die referenzierten Artefakte der Rollen `database`, `dashboard`, `build`, `instructions` anhand ihrer `file_id`. Behalte die Originalnamen in einem separaten lokalen Readback-Ordner.
+3. Verwende `verify` aus einem passenden vertrauenswürdigen Checkout oder Runtime-Stand.
+
+   ```sh
+   python tools/portable_publication.py verify --directory "$READBACK" --folder-id "$FOLDER_ID"
+   ```
+
+   Der Befehl überprüft Ordner-ID, Übereinstimmung von Pointer und Manifest, Namen, Größen und Hashes, DB-Identität und Revision, SQLite-Integrität und die Build-Dateien. Die Elternordner und die Herkunft nach Datei-ID überprüfst du über Drive. Entpacke nach erfolgreicher Prüfung den Build in ein leeres lokales Verzeichnis. Verwende dessen Code für die weitere Arbeit. Kopiere die DB zur Pflege an einen separaten Arbeitspfad.
+
+## Erstveröffentlichung oder Aktualisierung vorbereiten
+
+Bei der Erstveröffentlichung darf kein Pointer existieren. Bei einer Aktualisierung sichere zuerst den aktuellen Stand. Führe `stage` aus einem sauberen Git-Checkout der neutralen Ausgabe oder dem entpackten, verifizierten Build aus. Definiere `STAGE` als neues Verzeichnis außerhalb des Codes und `DB` als geprüfte Arbeitsdatei.
 
 ```sh
-python tools/portable_publication.py stage --db ../finanzplan-daten/work.sqlite \
-  --output ../finanzplan-daten/publish-1 --folder-id FOLDER_ID
+python tools/portable_publication.py stage --db "$DB" --output "$STAGE" --folder-id "$FOLDER_ID"
 ```
 
-1. Lade die vier Dateien aus `staged.json` in den gewählten Ordner hoch
-   und lade ihre Originale zur Kontrolle wieder herunter. Vergleiche die
-   SHA-256-Werte mit `staged.json`. Behalte veröffentlichte Dateien unter
-   ihren vorhandenen Namen. Die Dateien in dieser Veröffentlichung sind
-   lokale Momentaufnahmen. Die SQLite-Arbeitsdatei wird weiterhin lokal
-   gepflegt.
-2. Erstelle lokal eine JSON-Datei mit den vier Schlüsseln `database`,
-   `dashboard`, `build`, `instructions` und den tatsächlichen Datei-IDs
-   als Zeichenketten. Öffne für jede ID die entsprechende Drive-Datei im
-   Zielordner.
+Lies `staged.json`. Prüfe Instanz-ID, Revision und Zielordner. Die SQLite-Datei ist eine konsistente Momentaufnahme, das Dashboard wird daraus abgeleitet. Öffne das HTML bei Bedarf lokal. Im Zustand `missing_income` zeigt es die Einrichtungsansicht.
+
+## Artefakte hochladen und Pointer zuletzt umschalten
+
+1. Lade die vier in `staged.json` referenzierten Artefakte unter ihren vorgesehenen Namen unveränderlich hoch. Lade die Originale zur Kontrolle wieder herunter und vergleiche Größe und SHA-256. Stelle über Metadaten sicher, dass jede Datei im Zielordner liegt. Erstelle lokal eine JSON-Datei `IDS` mit exakt den vier Rollenschlüsseln und den tatsächlichen Datei-IDs als Stringwerten.
+2. Erzeuge das Manifest, lade es unter dem ausgegebenen Namen hoch und verifiziere den Originaldownload. Erfasse seine tatsächliche Datei-ID als `MANIFEST_ID`.
 
    ```sh
-   python tools/portable_publication.py manifest \
-     --directory ../finanzplan-daten/publish-1 --ids ../finanzplan-daten/drive-ids.json
+   python tools/portable_publication.py manifest --directory "$STAGE" --ids "$IDS"
+   python tools/portable_publication.py pointer --manifest "$MANIFEST_PATH" --manifest-id "$MANIFEST_ID"
    ```
 
-3. Lade das ausgegebene `publication-*.json` hoch und prüfe dessen
-   zurückgeladene Originalbytes. Verwende seine Datei-ID im nächsten Befehl.
+3. Unmittelbar vor dem Pointer-Update den Inhalt im Zielordner erneut prüfen. Bei einer Erstveröffentlichung ist der Pointer weiterhin abwesend. Bei einem Update müssen seine Originalbytes mit der gesicherten Ausgangsversion identisch sein. Bei Abweichung abbrechen, lokale Ergebnisse erhalten und den neuen Stand prüfen.
+4. Übertrage `instance.current.json` zuletzt. Ersetze bei einem Update die Dateiversion des bestehenden Pointers anhand seiner ID. Lade anschließend den vollständigen Stand erneut wie oben beschrieben und führe `verify` aus. Vergleiche Veröffentlichungs-ID und Revision mit dem vorbereiteten Stand. Gib den Dashboard-Link aus den verifizierten Drive-Metadaten zurück.
 
-   ```sh
-   python tools/portable_publication.py pointer \
-     --manifest PFAD_ZUR_MANIFESTDATEI --manifest-id MANIFEST_ID
-   ```
+## Fehlerbehandlung und Wiederherstellung
 
-4. Prüfe den bisherigen Drive-Pointer unmittelbar vor der Aktualisierung.
-   Bei der ersten Veröffentlichung darf im Zielordner noch kein Pointer
-   existieren. Bei einer Aktualisierung müssen die Bytes mit dem zu Beginn
-   aus diesem Ordner geladenen Pointer übereinstimmen. Bei einer Abweichung
-   abbrechen. Lade `instance.current.json` zuletzt hoch. Ersetze bei
-   Aktualisierungen die Dateiversion des bestehenden Pointers.
-5. Lade Pointer, referenziertes Manifest und die referenzierten
-   Originaldateien nach Datei-ID aus dem Zielordner in einen leeren lokalen
-   Ordner herunter. Behalte ihre Dateinamen bei und prüfe den Stand.
+| Situation | Vorgehen |
+| --- | --- |
+| Upload oder lokaler Build scheitert vor dem Pointer-Wechsel | Die aktive Veröffentlichung bleibt erreichbar. Behalte die lokale Arbeitsrevision und setze am fehlgeschlagenen Schritt an. |
+| Pointer-Update meldet einen unklaren Fehler | Lade den Pointer erneut und entscheide anhand der tatsächlichen Veröffentlichungs-ID und des verifizierten Readbacks. |
+| Hash-, Ordner- oder Revisionskonflikt | Stoppe die Veröffentlichung. Identifiziere das betroffene Artefakt und lade die Originaldatei bzw. den aktuellen Pointer erneut. Ersetze keine referenzierten Artefakte anhand bloßer Namensähnlichkeit. |
+| Autorisierter Rollback | Verifiziere das ältere Manifest und seine Artefakte als vollständigen Stand derselben Instanz. Erzeuge in einem neuen lokalen Verzeichnis einen Pointer für die bestehende Manifest-ID. Vergleiche den aktuellen Pointer erneut, ersetze ihn zuletzt und führe den Readback aus. |
 
-   ```sh
-   python tools/portable_publication.py verify \
-     --directory ../finanzplan-daten/readback --folder-id FOLDER_ID
-   ```
-
-Öffne die heruntergeladene HTML-Datei im Browser. Für die nächste Änderung
-nimmst du eine lokale Kopie der mit `verify` geprüften aktuellen
-Datenbank und verwendest die [Actions](FORK_ACTIONS.md). Veröffentliche
-aus dieser Kopie mit einem neuen Ausgabeordner. Die bisherige
-Veröffentlichung bleibt bis zum Pointer-Wechsel lesbar. Ein unverändertes
-altes, geprüftes Manifest kann zur Wiederherstellung erneut im Pointer
-referenziert werden.
-
-Optional kannst du den mitgelieferten Skill in einem unterstützten Client
-installieren. Gib beim Aufruf deinen privaten Ordnerlink an. Der Client
-braucht Zugriff auf diesen Ordner und Python-Codeausführung zur
-Verifikation und Berechnung.
+Bei einer fehlenden oder widersprüchlichen Veröffentlichung lege keine Ersatzinstanz an. Bewahre alte Manifeste und referenzierte Dateien für die Wiederherstellung auf. Eine neue lokale Revision allein belegt keinen veröffentlichten Stand.

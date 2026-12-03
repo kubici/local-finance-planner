@@ -1,8 +1,11 @@
 [
   ".gitignore",
+  "AGENTS.md",
   "PORTABLE",
   "README.md",
   "VERSION",
+  "docs/AGENT_OPERATIONS.md",
+  "docs/CLOSING.md",
   "docs/FORK_ACTIONS.md",
   "docs/FORK_INSTALL.md",
   "docs/FORK_PUBLISH.md",

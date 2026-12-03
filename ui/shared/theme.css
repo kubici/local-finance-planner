@@ -1,0 +1,56 @@
+/* Layout adapters for the 0.12.4 stylesheet; no framework resets. */
+body{color-scheme:light dark;color:light-dark(#172331,#e2eaf4);font-size:16px;--subtle:var(--group)}
+body .top span{color:var(--muted)}
+body .top .modeTabs{display:flex;background:var(--glass);border:1px solid light-dark(#ffffffd9,#526276);box-shadow:inset 0 1px 0 #ffffff40,0 5px 18px #0b234010;border-radius:24px;padding:5px;gap:3px}
+body .modeTabs button{font-weight:600;border:0}
+body .card{padding:20px;color:inherit}
+body .card strong{font-weight:650}
+body .card small{font-size:14px}
+body .card p{font-size:13px}
+body .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+body .panelhead{padding:0}
+body .scenarioActions button{padding:9px 12px;font-size:14px}
+body .check{border-radius:16px;background:var(--group)}
+body .check:has(input:checked){background:light-dark(#e2edff,#314d72);border-color:light-dark(#adc8ef,#6489b8)}
+body .check input{appearance:auto;width:18px;height:18px;border:initial;border-radius:initial;background:initial;position:static}
+body .check input:before{content:none}
+body .notice,body .assumptiongrid>div{background:var(--group);border-radius:16px}
+body th,body th:first-child{background:var(--group)}
+body tr:hover td{background:light-dark(#f0f5ff,#2a3e58)}
+body .warning,body .tag{background:light-dark(#fff4da,#3c3425);color:light-dark(#73551c,#f0d69c)}
+body svg text{font-family:inherit;fill:var(--muted)}
+body svg polyline:last-child{stroke:var(--blue)}
+body svg line{stroke:var(--line)}
+body .skip{background:var(--surface)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){body .top .modeTabs{-webkit-backdrop-filter:blur(14px) saturate(125%);backdrop-filter:blur(14px) saturate(125%)}}
+@media(max-width:760px){body .cards{grid-template-columns:repeat(2,minmax(0,1fr))}body .card.primary{grid-column:1/-1}}
+@media(max-width:600px){body .card{padding:14px 12px;border-radius:18px}body .card strong,body .card:not(.primary) strong{font-size:clamp(18px,5vw,22px);letter-spacing:-.5px;margin:8px 0 4px}body .card small,body .card:not(.primary) small{font-size:13px;line-height:1.35}body .card p,body .card:not(.primary) p{font-size:12px;line-height:1.35}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){body .top .modeTabs{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;border-color:var(--muted);box-shadow:none}}
+
+/* Purpose and hierarchy: navigation is segmented; actions do not masquerade
+   as active modes. Undo is intentionally quieter than changing the basis. */
+body .scenarioActions #clearGroups{background:var(--group);color:var(--blue);border:1px solid var(--line)}
+body .scenarioActions #reset,body #csv{background:var(--surface);color:var(--blue);border:1px solid light-dark(#adc8ef,#6489b8);border-radius:16px;min-height:44px;font-size:14px}
+body .scenarioActions #undo{background:transparent;color:var(--muted);border:1px solid transparent;box-shadow:none;text-decoration:none}
+body :is(#clearGroups,#reset,#csv):hover{background:light-dark(#e2edff,#314d72);filter:none}
+body #undo:hover:not(:disabled){color:var(--blue);text-decoration:underline;filter:none}
+body button:disabled{opacity:.45;cursor:default}
+
+/* Review findings #42: visible scope, explanatory assumptions, shared modules. */
+body .scopeTabs{display:flex;gap:3px;background:var(--glass);padding:5px;border:1px solid var(--line);border-radius:24px;width:max-content;margin-bottom:18px}
+body .scopeTabs button{background:transparent;color:var(--muted);border:0;border-radius:20px;min-height:44px;padding:10px 18px}
+body .scopeTabs button[aria-pressed=true]{background:light-dark(#075bc7,#2269b9);color:#fff;font-weight:650}
+body .settingsFields{grid-template-columns:1fr 2fr}
+body .parameterHelp{font-size:13px;color:var(--muted);line-height:1.6}
+body .headerSource{display:grid;gap:4px;font-size:12px;color:var(--muted);min-width:150px}
+body .headerSource select{width:auto;font-size:14px}
+body .top{flex-wrap:wrap}
+body .finance-file-toolbar{flex-wrap:wrap}
+body .finance-file-toolbar:has(.headerSource:not([hidden]))>span{display:none}
+@media(max-width:760px){body .settingsFields{grid-template-columns:1fr}body .settingsFields>label:last-child{grid-column:auto}}
+/* Mode navigation occupies a fixed central column in both planners. */
+body .top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px}
+body .top>div{grid-column:1;min-width:0}
+body .top #planModes{grid-column:2;justify-self:center}
+body .top>.headerSource{grid-column:3;justify-self:end}
+@media(max-width:760px){body .top{grid-template-columns:minmax(0,1fr)}body .top>div,body .top #planModes,body .top>.headerSource{grid-column:1;justify-self:start}body .top #planModes{justify-self:center;max-width:100%}}

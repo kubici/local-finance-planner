@@ -1,0 +1,125 @@
+/* Apple-inspired web materials: glass belongs to navigation, content stays solid.
+   No shaders, nested blur layers, web fonts or continuous animations. */
+#finance-period-controls{
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --blue:light-dark(#075bc7,#85b7ff);--muted:light-dark(#536173,#b2c0d1);
+ --line:light-dark(#dce2ea,#364559);
+ --glass:light-dark(#ffffffc9,#202d40e6);
+ --surface:light-dark(#fff,#1b293a);
+ --group:light-dark(#f1f4f9,#243449);
+ background:radial-gradient(ellipse at 10% 0%,light-dark(#deebfc,#203653),transparent 45%),radial-gradient(ellipse at 95% 12%,light-dark(#e4f2ef,#1c3639),transparent 35%),light-dark(#f5f6fa,#111b29);
+ border-radius:0;overflow:visible;-webkit-font-smoothing:antialiased;
+}
+#finance-period-controls .top{background:var(--glass);color:inherit;border-bottom:1px solid var(--line);padding-block:20px;box-shadow:0 3px 20px #0c244009}
+#finance-period-controls .top small{color:var(--muted)}
+#finance-period-controls .top .badge{border-color:var(--line);color:var(--muted);background:var(--surface)}
+#finance-period-controls .brand{font-size:24px;letter-spacing:-.7px}
+#finance-period-controls .globalcontext .tabs,#finance-period-controls .viewtabs{background:var(--glass);border:1px solid light-dark(#ffffffd9,#526276);box-shadow:inset 0 1px 0 #ffffff40,0 5px 18px #0b234010;border-radius:24px;padding:5px;gap:3px}
+#finance-period-controls .viewtabs{margin:12px max(24px,calc((100vw - 1400px)/2)) 0;width:max-content;max-width:calc(100% - 48px);flex-wrap:wrap}
+#finance-period-controls .tabs button,#finance-period-controls .viewtabs button{background:transparent;color:var(--muted);border-radius:20px;min-height:44px;padding:10px 18px}
+#finance-period-controls .tabs button[aria-pressed=true],#finance-period-controls .viewtabs button[aria-pressed=true]{background:var(--surface);color:var(--blue);box-shadow:0 2px 8px #10233919;font-weight:650}
+#finance-period-controls main{padding-top:24px}
+#finance-period-controls .workspacecontrols{background:var(--surface);border-radius:22px;border-color:var(--line);box-shadow:0 3px 16px #10233905}
+#finance-period-controls .panel,#finance-period-controls .metric{border-radius:22px;box-shadow:0 4px 22px #10233906}
+#finance-period-controls .panelhead{padding-top:24px;padding-bottom:14px}
+#finance-period-controls h2{font-size:20px;letter-spacing:-.5px}
+#finance-period-controls .metric .value{font-size:30px;letter-spacing:-.9px}
+#finance-period-controls .metric.primary{background:linear-gradient(135deg,#17365d,#244973);color:white;border-color:#244973}
+#finance-period-controls .metric.primary .label,#finance-period-controls .metric.primary small{color:#d3e2f2}
+#finance-period-controls select,#finance-period-controls .statuspicker summary{background:var(--group);color:inherit;border:1px solid var(--line);border-radius:14px;min-height:44px}
+#finance-period-controls .presets button,#finance-period-controls .expandtools button,#finance-period-controls .statusshortcuts button{background:var(--group);color:var(--blue);border:1px solid var(--line);border-radius:16px;min-height:44px}
+#finance-period-controls .presets button[aria-pressed=true]{background:light-dark(#e2edff,#314d72);border-color:light-dark(#adc8ef,#6489b8);color:var(--blue);font-weight:650}
+#finance-period-controls .statusmenu{background:var(--surface);color:inherit;border-radius:18px;box-shadow:0 10px 32px #0a234024}
+#finance-period-controls .statusmenu label{border-radius:12px}
+#finance-period-controls .comparelabel{min-height:44px;align-items:center}
+#finance-period-controls input[type=checkbox]{accent-color:var(--blue)}
+#finance-period-controls .categoryrow th,#finance-period-controls .yearrow td,#finance-period-controls .yearrow td:first-child{background:var(--group);color:inherit}
+#finance-period-controls .categorybutton{min-height:44px}
+#finance-period-controls :is(button,select,summary,input):focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ #finance-period-controls .top,#finance-period-controls .globalcontext .tabs,#finance-period-controls .viewtabs{-webkit-backdrop-filter:blur(14px) saturate(125%);backdrop-filter:blur(14px) saturate(125%)}
+}
+@media(max-width:600px){
+ #finance-period-controls .top{padding:18px 16px;flex-wrap:wrap;gap:10px}
+ #finance-period-controls .brand{font-size:22px}
+ #finance-period-controls .globalcontext{padding:18px 12px 0}
+ #finance-period-controls .viewtabs{margin-left:12px;margin-right:12px;max-width:calc(100% - 24px)}
+ #finance-period-controls .viewtabs button{padding:10px 12px;font-size:14px}
+ #finance-period-controls main{padding:20px 12px 32px}
+ #finance-period-controls .panelhead{padding:20px 16px 12px}
+ #finance-period-controls .metric{padding:18px 16px}
+ #finance-period-controls .metric .value{font-size:26px}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ #finance-period-controls .top,#finance-period-controls .globalcontext .tabs,#finance-period-controls .viewtabs{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;border-color:var(--muted);box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){#finance-period-controls *{scroll-behavior:auto;animation:none;transition:none}}
+
+/* Compact mobile metrics: tracks may shrink below their text's intrinsic width. */
+#finance-period-controls .metrics{grid-template-columns:repeat(4,minmax(0,1fr));min-width:0}
+#finance-period-controls .metric{min-width:0;max-width:100%}
+#finance-period-controls .metric .value{overflow-wrap:anywhere;line-height:1.2}
+#finance-period-controls .metric .label,#finance-period-controls .metric small{overflow-wrap:anywhere}
+#finance-period-controls :is(.tabs,.viewtabs,.presets) button{transition:background-color 180ms ease,color 180ms ease,box-shadow 180ms ease,transform 120ms ease}
+#finance-period-controls :is(.tabs,.viewtabs,.presets) button[aria-pressed=true]{background:light-dark(#075bc7,#2269b9);color:#fff;box-shadow:inset 0 0 0 1px #ffffff26,0 3px 9px #075bc733;font-weight:650;border-color:transparent}
+#finance-period-controls :is(.tabs,.viewtabs,.presets) button:active{transform:scale(.97)}
+@media(max-width:900px){#finance-period-controls .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ #finance-period-controls .metrics{gap:10px}
+ #finance-period-controls .metric{padding:14px 12px;border-radius:18px}
+ #finance-period-controls .metric .value{font-size:clamp(18px,5vw,22px);letter-spacing:-.5px;margin:8px 0 4px}
+ #finance-period-controls .metric .label{font-size:13px;line-height:1.35}
+ #finance-period-controls .metric small{font-size:12px;line-height:1.35}
+}
+@media(max-width:340px){#finance-period-controls .metrics{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){#finance-period-controls :is(.tabs,.viewtabs,.presets) button{transition:none;transform:none}}
+#finance-period-controls .transfertable{width:max-content;min-width:100%;font-variant-numeric:tabular-nums}
+#finance-period-controls .transfertable th,#finance-period-controls .transfertable td{padding:12px 16px;white-space:nowrap;text-align:right}
+#finance-period-controls .transfertable tbody th:first-child,#finance-period-controls .transfertable tfoot th:first-child,#finance-period-controls .transfertable thead th[rowspan]{position:sticky;left:0;background:var(--surface);text-align:left;z-index:1}
+#finance-period-controls .transfertable thead th{background:var(--group);color:inherit}
+#finance-period-controls .transferhelp{padding:12px 20px}
+
+/* Keep account boundaries visible through both headers, months and totals. */
+#finance-period-controls .transfertable .account-start{border-left:2px solid light-dark(#a8b7ca,#6d829c)}
+#finance-period-controls .transfertable .account-total{background:light-dark(#edf3fb,#25374d);font-weight:650}
+#finance-period-controls .transfertable thead .account-total{background:light-dark(#e3ecf8,#2d415d)}
+#finance-period-controls .transfertable .transfer-up,#finance-period-controls .transferlegend .transfer-up{color:light-dark(#b3261e,#ffaaa3);font-weight:650}
+#finance-period-controls .transfertable .transfer-down,#finance-period-controls .transferlegend .transfer-down{color:light-dark(#16713b,#8ed5a7);font-weight:650}
+#finance-period-controls .transferlegend{padding:0 20px 12px;color:var(--muted);font-size:12px;line-height:1.6}
+#finance-period-controls .transfertable .yearrow th,#finance-period-controls .transfertable .yearrow td{background:var(--group);font-weight:650}
+#finance-period-controls .transfertable .yearbutton{white-space:nowrap}
+
+/* The second header row starts with Person A, not the month column. */
+#finance-period-controls .tablewrap .transfertable :is(th,td):first-child{position:static;left:auto;z-index:auto;box-shadow:none;max-width:none}
+#finance-period-controls .tablewrap .transfertable tbody th:first-child,#finance-period-controls .tablewrap .transfertable tfoot th:first-child,#finance-period-controls .tablewrap .transfertable thead th[rowspan]{position:sticky;left:0;z-index:2;box-shadow:2px 0 4px #0000000b}
+#finance-period-controls .tablewrap .transfertable thead th[rowspan]{z-index:3;background:var(--group)}
+
+/* Avoid Safari orientation text inflation while retaining browser zoom. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media(max-width:600px),(pointer:coarse) and (max-height:500px){
+ #finance-period-controls .tablewrap table{font-size:13px;line-height:1.35}
+ #finance-period-controls .tablewrap :is(th,td){padding:9px 7px}
+ #finance-period-controls .tablewrap thead th{font-size:12px}
+ #finance-period-controls .fixedtable>thead>tr>th:first-child,
+ #finance-period-controls .fixedtable>tbody>:is(.fixedposition,.largeposition)>td:first-child{width:120px;min-width:120px;max-width:120px;white-space:normal}
+ #finance-period-controls .fixedbutton{min-width:0;max-width:106px;width:106px;display:flex;align-items:flex-start;gap:4px;font-size:13px;line-height:1.35;min-height:44px}
+ #finance-period-controls .fixedbutton .chevron{flex:none;margin-right:0}
+ #finance-period-controls .positionname{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+ #finance-period-controls .variantnote{display:none}
+ #finance-period-controls .planningtable>thead>tr>th:first-child,
+ #finance-period-controls .planningtable>tbody>:is(.month,.yearrow,.total)>td:first-child{width:105px;min-width:105px;max-width:105px;white-space:normal}
+ #finance-period-controls :is(.monthbutton,.yearbutton){font-size:13px;line-height:1.35;min-width:0;white-space:normal}
+ #finance-period-controls .yearbutton small{display:none}
+ #finance-period-controls .transfertable :is(tbody,tfoot) th:first-child,
+ #finance-period-controls .transfertable thead th[rowspan]{width:112px;min-width:112px;max-width:112px;white-space:normal}
+ #finance-period-controls .tablewrap .tag{font-size:10px;padding:3px 5px}
+ #finance-period-controls .fixedstatus{font-size:11px;padding:3px 5px}
+ #finance-period-controls .categorybutton{max-width:calc(100vw - 40px);font-size:13px}
+ #finance-period-controls .categorybutton small{font-size:11px;margin-left:4px}
+ #finance-period-controls .categorytotal{font-size:12px;margin-left:0}
+ #finance-period-controls .fixedexpanded>td{width:auto!important;min-width:0!important}
+ #finance-period-controls .fixedhistory{padding:14px 12px}
+ #finance-period-controls .fixedhistory h3{font-size:14px;overflow-wrap:anywhere}
+ #finance-period-controls .fixedhistory table{font-size:12px}
+ #finance-period-controls .fixedhistory :is(th,td){padding:8px 7px}
+}

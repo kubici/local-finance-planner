@@ -1,0 +1,16 @@
+#finance-period-controls .fixedpanel{overflow:visible}
+#finance-period-controls .statuspicker{position:relative;width:270px;max-width:100%;color:var(--muted);font-size:14px}
+#finance-period-controls .statuspicker summary{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:light-dark(#fff,#213047);color:light-dark(#172331,#e8eef7);list-style:none;cursor:default}
+#finance-period-controls .statuspicker summary::-webkit-details-marker{display:none}
+#finance-period-controls .statuspicker summary::after{content:'▾';margin-left:auto}
+#finance-period-controls .statusselection{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:500}
+#finance-period-controls .statusmenu{position:absolute;right:0;top:calc(100% + 6px);width:270px;max-width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fff,#213047);color:light-dark(#172331,#e8eef7);box-shadow:0 8px 24px #17233126;z-index:5}
+#finance-period-controls .statusshortcuts{display:flex;gap:8px;padding-bottom:8px}
+#finance-period-controls .statusshortcuts button{flex:1;min-height:44px;padding:7px 12px;border:1px solid var(--line);border-radius:7px;background:light-dark(#f1f4f8,#172331);color:inherit}
+#finance-period-controls .statusmenu fieldset{border:0;margin:0;padding:0;min-width:0}
+#finance-period-controls .statusmenu legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#finance-period-controls .statusmenu label{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px;border-radius:6px}
+#finance-period-controls .statusmenu label:hover{background:light-dark(#f1f4f8,#172331)}
+#finance-period-controls .statusmenu input{width:18px;height:18px;accent-color:var(--blue);flex-shrink:0}
+#finance-period-controls .statuspicker:focus-within{z-index:6}
+@media(max-width:600px){#finance-period-controls .statuspicker[open] .statusmenu{position:static;margin-top:6px;width:100%;box-shadow:none}#finance-period-controls .fixedactions{max-width:100%}}

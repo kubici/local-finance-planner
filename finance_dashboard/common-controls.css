@@ -1,0 +1,13 @@
+#finance-period-controls .workspacecontrols{background:light-dark(#fff,#213047);color:light-dark(#172331,#e8eef7);border:1px solid var(--line);border-radius:14px;padding:18px 24px;margin-bottom:20px}
+#finance-period-controls .periodrow{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+#finance-period-controls .periodpresets{display:grid;gap:6px;min-width:0}
+#finance-period-controls .controllabel{font-size:14px;color:var(--muted)}
+#finance-period-controls .workspacecontrols .presets{margin:0;display:flex;flex-wrap:wrap;gap:8px}
+#finance-period-controls .periodcaption{margin:12px 0;color:var(--muted)}
+#finance-period-controls .viewcontrolrow{display:flex;gap:16px;align-items:end;justify-content:space-between;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
+#finance-period-controls .viewcontrolrow[hidden],#finance-period-controls #periodControls[hidden],#finance-period-controls #fixedPeriodHint[hidden]{display:none}
+#finance-period-controls .datasource{display:grid;gap:6px;font-size:14px;color:var(--muted)}
+#finance-period-controls .workspacecontrols .statuspicker{z-index:7}
+#finance-period-controls .workspacecontrols .statuspicker:focus-within{z-index:8}
+#finance-period-controls .workspacecontrols .statuspicker summary{cursor:default}
+@media(max-width:600px){#finance-period-controls .workspacecontrols{padding:16px}#finance-period-controls .periodrow .filters{flex-wrap:wrap;width:100%}#finance-period-controls .periodrow .filters label{flex:1;min-width:105px}#finance-period-controls .viewcontrolrow{align-items:start}#finance-period-controls .viewcontrolrow .statuspicker{width:100%}}

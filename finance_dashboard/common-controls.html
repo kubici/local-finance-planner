@@ -1,0 +1,15 @@
+<section class="workspacecontrols" aria-label="Ansicht und Filter">
+  <div id="periodControls">
+    <div class="periodrow">
+      <div class="periodpresets"><span class="controllabel">Zeitraum</span><div class="presets"><button type="button" data-preset="year" aria-pressed="false">Dieses Jahr</button><button type="button" data-preset="36" aria-pressed="false">Nächste 3 Jahre</button><button type="button" data-preset="60" aria-pressed="false">Nächste 5 Jahre</button></div></div>
+      <div class="filters"><label>Vergangenheit<select id="past">{{PAST_OPTIONS}}</select></label><label>Zukunft<select id="future">{{FUTURE_OPTIONS}}</select></label></div>
+    </div>
+    <p id="periodCaption" class="periodcaption" aria-live="polite"></p>
+  </div>
+  <p id="fixedPeriodHint" class="periodcaption" hidden>Alle Gültigkeitszeiträume · Fixkosten werden über den Status gefiltert.</p>
+  <div id="dashboardControls" class="viewcontrolrow" hidden>
+    <div class="expandtools"><button id="closeAll" type="button">Alles zuklappen</button><button id="openAll" type="button">Alles aufklappen</button></div>
+  </div>
+  <div id="fixedControls" class="viewcontrolrow" hidden>{{FIXED_STATUS_FILTER}}<div class="expandtools"><button id="fixedCloseAll" type="button">Alles zuklappen</button><button id="fixedOpenAll" type="button">Alles aufklappen</button></div></div>
+  <div id="largeControls" class="viewcontrolrow">{{LARGE_STATUS_FILTER}}<div class="expandtools"><button id="largeCloseAll" type="button">Alles zuklappen</button><button id="largeOpenAll" type="button">Alles aufklappen</button></div></div>
+</section>

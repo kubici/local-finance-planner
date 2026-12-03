@@ -1,0 +1,12 @@
+/* Common scenario cards in real and long-term planner. */
+:is(body,#finance-period-controls) .scenarioModules .moduleList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+:is(body,#finance-period-controls) .scenarioModules .check{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:16px;background:var(--group);min-height:64px;cursor:pointer}
+:is(body,#finance-period-controls) .scenarioModules .check>span:first-child{flex:1;min-width:0}
+:is(body,#finance-period-controls) .scenarioModules .check strong{font-size:14px}
+:is(body,#finance-period-controls) .scenarioModules .check small{display:block;font-size:12px;color:var(--muted)}
+:is(body,#finance-period-controls) .scenarioModules .check input{width:18px;height:18px;flex:none;accent-color:var(--blue)}
+:is(body,#finance-period-controls) .scenarioModules .check:has(input:checked){background:light-dark(#e2edff,#314d72);border-color:light-dark(#adc8ef,#6489b8)}
+:is(body,#finance-period-controls) .scenarioModules .switchState{font-size:12px;color:var(--muted)}
+:is(body,#finance-period-controls) .scenarioModules .switchState:after{content:'Aus'}
+:is(body,#finance-period-controls) .scenarioModules input:checked+.switchState:after{content:'Ein'}
+@media(max-width:760px){:is(body,#finance-period-controls) .scenarioModules .moduleList{gap:6px}:is(body,#finance-period-controls) .scenarioModules .check{flex-wrap:wrap;justify-content:center;padding:8px 5px;gap:7px}:is(body,#finance-period-controls) .scenarioModules .check>span:first-child{flex:0 0 100%;text-align:center}:is(body,#finance-period-controls) .scenarioModules .check small{display:none}}

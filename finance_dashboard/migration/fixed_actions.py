@@ -101,12 +101,12 @@ def mutate(db,action,v,enums,E):
         if active and active['valid_from']<m:
             db.execute('UPDATE states SET valid_to=? WHERE id=?',(m,active['id']))
         result=read(db,pid,E)
-        if not result['states']:raise E('EMPTY_POSITION_USE_EXCLUSION: vor Beginn die Position ausschließen statt beenden')
+        if not result['states']:raise E('EMPTY_POSITION_USE_EXCLUSION: exclude the item to prevent it from starting')
         return old,result
     c=v['changes']
     if not isinstance(c,dict) or set(c)-STATE_FIELDS:raise E('INVALID_CHANGES')
     previous=active or next((s for s in reversed(states) if s['valid_from']<m),None)
-    if not previous:raise E('NO_PRIOR_STATE: für diese Komponente ist kein früherer Zustand vorhanden')
+    if not previous:raise E('NO_PRIOR_STATE: this component has no earlier state')
     new={**previous,**c,'valid_from':m}
     if active:
         new['valid_to']=active['valid_to']

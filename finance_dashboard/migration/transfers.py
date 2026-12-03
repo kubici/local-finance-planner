@@ -1,4 +1,4 @@
-"""Funding view of existing monthly costs; never a second BAR deduction."""
+"""Funding view of existing monthly costs; never a second Balance deduction."""
 from fractions import Fraction as F
 from core import balanced_display
 

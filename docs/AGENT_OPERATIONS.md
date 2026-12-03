@@ -1,28 +1,27 @@
-# Betriebsablauf für Agenten
+# Agent operations
 
-## Auftrag und Bezugsstand ermitteln
+## Resolve and validate the instance
 
-1. Identifiziere die Zielinstanz anhand einer ausdrücklich angegebenen lokalen DB oder eines privaten Drive-Ordners. Verwende keinen Ordner aus einem Beispiel.
-2. Bei Drive lade den aktuellen Pointer und das referenzierte Manifest samt Artefakten nach [Drive-Protokoll](FORK_PUBLISH.md). Behalte die Originalbytes für den Vergleich vor einer späteren Veröffentlichung. Verwende für Berechnung und Pflege den geprüften Build dieses Stands.
-3. Frage die Revision und erlaubte Werte über `actions.py describe` ab. Verwende `show --position-id ID` für einen bekannten Record und `show-month --month YYYY-MM-01` für Monatseinkommen und BAR-IST. Ordne mehrdeutige Namen anhand der aktuellen Records zu. Frage nach, wenn mehrere Zuordnungen offenbleiben.
-4. Bei einer rein lokalen DB verwende die autorisierte lokale Kopie und einen dazu passenden Checkout. Prüfe die SQLite-Integrität mit `PRAGMA integrity_check` und `PRAGMA foreign_key_check` über eine Read-only-Verbindung. Für Drive übernimmt dies `portable_publication.py verify`.
+1. Identify the authorized local database or the exact private Drive folder. For Drive, resolve and download the active publication by file ID using the [Drive protocol](FORK_PUBLISH.md). Preserve its pointer bytes if the task includes publishing. Run the verified build from the selected publication.
+2. On a local database, use a compatible checkout and a read-only SQLite connection to check `PRAGMA integrity_check` and `PRAGMA foreign_key_check`. For Drive, the `verify` command performs those checks.
+3. Run `actions.py describe` to obtain the revision, account IDs, categories, and allowed fields. Use `show --position-id ID` for a known record and `show-month --month YYYY-MM-01` for income and observed balances. Clarify ambiguous matches.
 
-## Analyse
+## Analyze
 
 ```sh
 python finance_dashboard/migration/runtime.py --db "$DB" --output "$OUT/plan.json"
 ```
 
-Der Standardzeitraum endet am exklusiven Ende der Instanz. `--until YYYY-MM-01` kann ihn verkürzen. Der Plan enthält je Scope Monatszeilen, Beträge, Abweichungen und Hinweise. Rechne mit den exakten Beträgen aus `amounts_exact` weiter. Verwende Anzeige-Beträge aus `amounts` für die Ausgabe. Fehlendes Einkommen verhindert eine vollständige Rechnung. Ein fehlender Anfangswert kann einen BAR-Kontext offen lassen. Gib an, ob ein Wert ein beobachteter IST-Wert oder eine SOLL-Fortschreibung ist.
+The default run covers the instance horizon. Use `--until YYYY-MM-01` to shorten it. Read monthly rows within the relevant scope. Use `amounts_exact` for further calculations and `amounts` for display. Explain whether a balance is observed, projected, or derived. When the opening balance is unknown, the dashboard can show cumulative cash flow. Missing monthly income prevents a full plan.
 
-Verwende `actions.py export --db "$DB" --output "$OUT/snapshot"` für konsistente CSV- und JSON-Ausgaben. Das Zielverzeichnis muss neu sein. Bei Analyse verbleiben die Ergebnisse lokal. Das HTML-Dashboard ist eine abgeleitete Ansicht.
+For consistent CSV and JSON outputs, use `actions.py export --db "$DB" --output "$OUT/snapshot"` with a new output directory. Keep read-only results local unless the task explicitly requests sharing or publication.
 
-## Änderungen
+## Apply changes
 
-Kopiere den verifizierten Stand vor der ersten Änderung. Bewahre ihn als Ausgangspunkt auf. Führe für jede Änderung den [Action-Ablauf](FORK_ACTIONS.md) aus. Nach mehreren zusammengehörigen Aktionen prüfe die letzte lokale Revision, ihre fachlichen Auswirkungen und die SQLite-Integrität. Bei einem Teilfehler benenne angewendete Request-IDs und halte die bearbeitete Arbeitskopie fest. Ein fehlgeschlagener Upload erfordert keine erneute Finanz-Action.
+Copy the verified database to a separate working path and preserve the original. Follow the [Action contract](FORK_ACTIONS.md). After the last requested action, verify the revision, SQLite integrity, and financial effects. After a partial failure, preserve the working copy and identify committed request IDs. Resume a failed upload from the working revision rather than resubmitting its financial actions.
 
-Falls der Auftrag eine Veröffentlichung umfasst, baue sie nach [Drive-Protokoll](FORK_PUBLISH.md) aus der abschließend geprüften DB. Lokaler Erfolg und Erfolg im Drive sind verschiedene Status. Gib den Drive-Link erst aus, wenn die erneut heruntergeladene Veröffentlichung verifiziert ist.
+Publish only if the task calls for it. Follow the [Drive protocol](FORK_PUBLISH.md). Describe separately what was applied locally and what was verified in Drive.
 
-## Rückgabe
+## Report results
 
-Gib je nach Auftrag Instanz, Revision, betroffene Records und Monate, wesentliche Beträge oder Änderungen sowie offene Daten an. Verwende bei einer Blockade konkrete Angaben wie fehlender Originaldownload, fehlende Python-Ausführung, Revisionskonflikt oder fehlende Upload-Rechte. Melde, ob der Stand lokal angewendet, in Drive verifiziert oder nach einem Teilfehler noch unveröffentlicht ist. Führe keine Daten oder Dateiverweise aus anderen Haushalten an.
+State the instance and revision, the affected records or months, relevant amounts or changes, and missing inputs. For a blocked task, name the exact capability or check that failed. Include a dashboard link only after verifying the active publication. Keep private details within the authorized context.

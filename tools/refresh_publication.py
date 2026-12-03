@@ -53,12 +53,12 @@ def refresh(db,publication,experiment,output,history=None):
                 raise
             empty = td/'empty.html'
             empty.write_text(
-                '<!doctype html><html lang="de"><meta charset="utf-8">'
+                '<!doctype html><html lang="en"><meta charset="utf-8">'
                 '<meta name="viewport" content="width=device-width,initial-scale=1">'
-                '<title>Finanzplaner</title><main><h1>Finanzplaner einrichten</h1>'
-                '<p>Für die Berechnung fehlen Monatseinkommen. Erfasse für beide '
-                'Personen jeden Monat des Planungszeitraums. Verwende 0 nur, wenn '
-                'das Einkommen tatsächlich null ist.</p></main></html>', encoding='utf-8'
+                '<title>Finance Planner</title><main><h1>Set up the Finance Planner</h1>'
+                '<p>Monthly income is missing. Enter the income for both '
+                'people for every month in the planning period. Use zero only when '
+                'the income is actually zero.</p></main></html>', encoding='utf-8'
             )
             os.replace(empty, output)
             return {'revision': int(metadata['data_revision']), 'output': str(output),

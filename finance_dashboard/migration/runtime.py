@@ -89,8 +89,8 @@ def calculate(db_path, scenarios=(), until=None, module_ids=None, _base_for_long
     positions, metadata = [], {}
     def add(pid, name, kind, states, account=None, role='recurring', project=None, category=None):
         positions.append(core.Position(pid, name, kind, 1, tuple(states), {}))
-        metadata[pid] = {'name':name, 'group':{'income':'Einkommen','expense':'Große Ausgabe' if role=='one_off' else 'Fixkosten','savings':'Sparplan','variable':'Variabel','asset_release':'Vermögensumschichtung'}[kind],
-            'account':account or 'Nicht zugeordnet', 'role':role, 'project':project, 'category':category}
+        metadata[pid] = {'name':name, 'group':{'income':'Income','expense':'Large expense' if role=='one_off' else 'Recurring costs','savings':'Savings','variable':'Variable','asset_release':'Asset reallocation'}[kind],
+            'account':account or 'Unassigned', 'role':role, 'project':project, 'category':category}
     add_source_positions(db, selected, add, None if selection is None else selection['position_sources'])
     def series(pid,name,kind,owner,values,ratio=False,account=None,role='input',project=None):
         states = []
@@ -103,9 +103,9 @@ def calculate(db_path, scenarios=(), until=None, module_ids=None, _base_for_long
         add(pid,name,kind,states,account,role,project)
     def input_series(contributions):
         for person in ('person_a', 'person_b'):
-            series('income-'+person, 'Einkommen '+person, 'income', person, {m: income[person,m] for m in months}, True)
-            series('etf-'+person, 'ETF-Sparplan '+person, 'savings', person, {m: contributions[person,m] for m in months})
-        series('variable', 'Variables Haushaltsbudget', 'variable', 'equal', variable)
+            series('income-'+person, 'Income '+person, 'income', person, {m: income[person,m] for m in months}, True)
+            series('etf-'+person, 'ETF savings '+person, 'savings', person, {m: contributions[person,m] for m in months})
+        series('variable', 'Variable household budget', 'variable', 'equal', variable)
         for (budget_id, allocation, account, project), values in additional_budgets.items():
             # A trace keeps its allocation/target metadata across all dated states.
             fingerprint = hashlib.sha256(json.dumps([allocation, account, project]).encode()).hexdigest()[:12]
@@ -136,10 +136,10 @@ def calculate(db_path, scenarios=(), until=None, module_ids=None, _base_for_long
     joint_targets=[a['id'] for a in target_accounts if a['account_type']=='joint_bank_account']
     transfer_rows=[{'month':r['month'],'accounts':transfer_project(r['trace'],{k:v['role'] for k,v in metadata.items()},[a['id'] for a in target_accounts],joint_targets[0] if len(joint_targets)==1 else None)} for r in result['months']]
     refs = json.loads(db.execute("SELECT value FROM rules WHERE id='original_plan'").fetchone()[0])
-    data = {'revision':revision,'current':meta['current_month'],'source_sha256':meta['source_sha256'],'horizon':result['horizon'],'positions':metadata,'scopes':{},'selected_scenarios':sorted(selected),'notes':['Separater Migrationskandidat; kein produktiver Datenstand.','Quellen unverändert; bestätigte Korrekturen angewandt.','Individuelle Einkommen nur innerhalb des vorhandenen Quellhorizonts; keine erfundene Verlängerung.']}
+    data = {'revision':revision,'current':meta['current_month'],'source_sha256':meta['source_sha256'],'horizon':result['horizon'],'positions':metadata,'scopes':{},'selected_scenarios':sorted(selected),'notes':['Separate migration candidate.','Confirmed corrections applied to the source data.','Individual income is limited to the available source horizon.']}
     if portable:
         data['data_origin'] = 'portable-v1'
-        data['notes'] = ['Planung auf Basis der Daten dieser Instanz.']
+        data['notes'] = ['Plan based on this instance.']
     for scope in ['household','person_a','person_b']:
         opening = db.execute('SELECT amount FROM openings WHERE scope=?',(scope,)).fetchone()
         obs = {r['month']:r['amount'] for r in db.execute('SELECT * FROM observations WHERE scope=?',(scope,))}

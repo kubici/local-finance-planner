@@ -1,32 +1,32 @@
-# Action-Vertrag für Agenten
+# Agent action contract
 
-## Ist-Zustand und Feldschema
+## Resolve fields from the instance
 
-Beginne auf der Ziel-Arbeitskopie mit `python finance_dashboard/migration/actions.py describe --db "$DB"`. Die Antwort liefert Revision, Planungshorizont, Pflichtfelder, erlaubte Kategorien, Konto-IDs, Scopes und vorhandene Regeln. Nutze `show --db "$DB" --position-id ID` für einen konkreten Planposten und `show-month --db "$DB" --month YYYY-MM-01` für Monatseinkommen und BAR-Beobachtungen.
+Use `python finance_dashboard/migration/actions.py describe --db "$DB"` to get the revision, allowed fields, horizon, account IDs, scopes, and rules. Use `show --db "$DB" --position-id ID` to inspect a known item and `show-month --db "$DB" --month YYYY-MM-01` to inspect income and observed balances.
 
-| Bedarf | Action und fachliche Wirkung |
+| Intent | Action and effect |
 | --- | --- |
-| Einzelnes Einkommen oder Zeitraum | `income.set` gilt für genau einen Monat. `income.set_period` ersetzt Monatswerte in einem angegebenen Zeitraum mit exklusivem Ende. |
-| Monat erfassen | `month.record` speichert mindestens ein nichtleeres Mapping `income` oder `ist` für einen Monat. Änderungen des Aufrufs sind atomar. |
-| BAR beobachten oder Beobachtung entfernen | `bar.set_ist` und `bar.clear_ist` wirken auf eine DB-bekannte Kombination aus Scope und Monat. Das Entfernen setzt die SOLL-Fortschreibung wieder in Kraft. Eine Beobachtung ist kein zusätzlicher Zahlungsstrom. |
-| Fixkosten | `fixed.create` legt Position und erste Komponente an. `fixed.change` betrifft einen datierten Zustand der Komponente. `fixed.end` beendet die Komponente ab dem Datum. Folgeänderungen nur mit ausdrücklicher Entscheidung verwerfen. `fixed.update` ändert Stammdaten bzw. Einbezug der gesamten Position und kann frühere Ansichten verändern. |
-| Größere Ausgabe | `large.create`, `large.update`, `large.set_included`. Eingeschlossene Posten brauchen Monat und Zuordnung. Wirksame Felder aus `describe` und `show` ableiten. |
-| Sparbeitrag | `savings.set_period` unterstützt Festbetrag oder Anteil. Anteil als Dezimalstring zwischen 0 und 1, etwa `"0.15"`. Pflicht bei prozentualer Regel sind Anteil und Rundungsschritt, die Rundung erfolgt abwärts. Ein befristeter Override ersetzt den überlappenden Abschnitt und lässt eine frühere Regel danach wieder greifen. |
-| Variables Budget | `budget.set_period` setzt einen Zeitraum mit `household_total` oder `per_person` gemäß Budget-ID und Zuordnung. `budget.reset_period` setzt den Zeitraum auf die Basisregel zurück bzw. entfernt einen zusätzlichen Budgetabschnitt. |
-| Abschlussbatch | Verwende den [Monatsabschluss](CLOSING.md) zur Vorbereitung und Freigabe. |
+| Record income | `income.set` updates one month. `income.set_period` replaces values in an explicit interval with an exclusive end. |
+| Record monthly figures | `month.record` saves at least one non-empty `income` or `ist` mapping atomically for a month. |
+| Record or clear an actual balance | `bar.set_ist` and `bar.clear_ist` apply to a supported scope and month. Clearing an observation resumes the projection. |
+| Maintain recurring costs | Use `fixed.create` to create an item, `fixed.change` for a dated component state, and `fixed.end` to end a component. Confirm before discarding scheduled states. `fixed.update` changes the whole item and may affect earlier periods. |
+| Maintain one-off items | Use `large.create`, `large.update`, or `large.set_included`. Included items need a month and allocation. |
+| Set savings rules | `savings.set_period` supports a fixed amount or an income fraction. For the latter, provide a fraction between zero and one as a string, plus a rounding increment. Rounding is downward. A limited override allows a prior rule to resume afterward. |
+| Maintain a variable budget | `budget.set_period` sets an interval using `household_total` or `per_person` as applicable. `budget.reset_period` restores the underlying budget or removes an additional budget period. |
+| Apply a month-end batch | Follow the [month-end workflow](CLOSING.md). |
 
-Monate müssen am Ersten liegen. Verwende exklusive Enddaten und `null` für offene Intervalle nur dort, wo die Action dies zulässt. Beträge sind EUR-Dezimalstrings mit bis zu zwei Nachkommastellen. Bei Planposten bestimmt `kind` die Wirkung des Betrags. BAR-IST kann vorzeichenbehaftet sein. Die Basisplanung verwendet `person_a`, `person_b` und `household` gemäß dem jeweiligen Feld. Benutze keine erfundenen Szenario-IDs.
+Use month-start dates and exclusive end dates. Supply `null` for open-ended intervals only where allowed. Money values are EUR decimal strings with up to two fractional digits. Item amounts are non-negative and the action kind determines their effect. Observed balances can be negative. Use the supported `person_a`, `person_b`, or `household` scope as applicable. Existing request keys and error codes are part of the CLI contract.
 
-## Ausführung und Rückgabe
+## Preview, apply, and retry
 
-Speichere einen Request außerhalb des Codes. Das folgende Beispiel setzt ein frei erfundenes Monatseinkommen für eine neue Instanz auf Revision 1.
+Save the request outside the checkout. This synthetic example assumes revision 1.
 
 ```json
 {
-  "request_id": "einkommen-monat-1",
+  "request_id": "january-income",
   "action": "income.set",
   "expected_revision": 1,
-  "reason": "Monatseinkommen erfassen",
+  "reason": "Record January income",
   "values": {"owner": "person_a", "month": "2030-01-01", "amount": "1300.00"}
 }
 ```
@@ -36,9 +36,9 @@ python finance_dashboard/migration/actions.py apply --db "$DB" --request "$REQUE
 python finance_dashboard/migration/actions.py apply --db "$DB" --request "$REQUEST"
 ```
 
-1. Prüfe in der Vorschau `before`, `after`, `impacts`, `issues` und `plan_status`. `missing_income` bedeutet, dass die Änderungen gespeichert werden können, die Plan-Auswirkungen aber noch nicht vollständig berechenbar sind. Fehlende Auswirkungen sind in diesem Fall kein Beleg für Gleichstand.
-2. Führe erst nach fachlicher Prüfung denselben Request aus. Kontrolliere `committed` und die neue Revision. Verwende für Folgeaktionen die IDs aus dem tatsächlich gespeicherten Ergebnis, da Preview-IDs neu erzeugt werden können.
-3. Bewahre Request-ID und Inhalt auf. Ein identischer Retry liefert das frühere Ergebnis mit `replayed`. Ändere einen bereits ausgeführten Request nicht unter derselben ID.
-4. Bei `REVISION_CONFLICT` lade den aktuellen Stand, prüfe die Absicht gegen die neuen Records und berechne eine neue Vorschau. Bei `REQUEST_ID_CONFLICT` vergleiche den gespeicherten Request. Bei `NO_CHANGE` prüfe, ob der gewünschte Wert bereits vorhanden ist.
+1. Inspect `before`, `after`, `impacts`, `issues`, and `plan_status`. With `missing_income`, the action can be saved but complete plan impacts are unavailable.
+2. After checking the preview, submit the same request. Verify `committed` and the resulting revision. Use IDs from the committed response for subsequent actions because preview IDs may differ.
+3. Preserve the request ID and payload. Retrying an identical completed request returns its recorded result with `replayed`.
+4. On `REVISION_CONFLICT`, reload the current state and reevaluate the request before previewing it again. On `REQUEST_ID_CONFLICT`, inspect the previous request for that ID. On `NO_CHANGE`, check whether the intended value is already present.
 
-Prüfe nach dem letzten Write die Auswirkungen auf dem endgültigen Stand und veröffentliche gegebenenfalls nach [Drive-Protokoll](FORK_PUBLISH.md).
+Verify the final working revision. If publishing is in scope, follow the [Drive protocol](FORK_PUBLISH.md).

@@ -19,7 +19,7 @@
   add('.notice,.migrationnotice,.warning','alert alert-secondary');
   add('.tabs,.viewtabs,#planModes','nav nav-pills');
   root.querySelectorAll('.nav button').forEach(el=>el.classList.add('nav-link'));
-  root.querySelectorAll('.tablewrap').forEach(el=>{if(!el.hasAttribute('tabindex')){el.tabIndex=0;el.setAttribute('role','region');el.setAttribute('aria-label','Finanzwerte – horizontal scrollbar');}});
+  root.querySelectorAll('.tablewrap').forEach(el=>{if(!el.hasAttribute('tabindex')){el.tabIndex=0;el.setAttribute('role','region');el.setAttribute('aria-label','Financial values · scroll horizontally');}});
  }
  function boot(){
   const root=document.getElementById('finance-period-controls')||document.body;

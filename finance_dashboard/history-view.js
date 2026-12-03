@@ -15,7 +15,7 @@ for (const dates of historyRows.values()) {
   if (row.archive.every(item => item.amount === null)) dates.delete(month);
  }
 }
-const historyTypes = {observed:'IST', planned:'SOLL', calculated:'Gespeicherte Berechnung', recorded:'Gespeicherte Eingabe', reconstructed:'Nachgerechnet'};
+const historyTypes = {observed:'Actual', planned:'Projected', calculated:'Stored calculation', recorded:'Recorded entry', reconstructed:'Recalculated'};
 
 function historicalRows() {
  return dataSource() === 'engine' ? [...(historyRows.get(scope)?.values() || [])] : [];
@@ -61,7 +61,7 @@ function archiveDetails(row) {
   return '<li><strong>' + esc(item.definition) + '</strong> · ' + historyTypes[item.type] + ' · ' + amount +
          '<small>' + sources.join(' / ') + '</small></li>';
  });
- return '<div class="detailbox historydetails"><p>Historische Monatswerte</p><ul>' + items.join('') + '</ul></div>';
+ return '<div class="detailbox historydetails"><p>Historical monthly figures</p><ul>' + items.join('') + '</ul></div>';
 }
 
 function archiveBarMode() {
@@ -85,7 +85,7 @@ function reportRow(id) {
 }
 
 function yearCoverage(rows, totals) {
- const count = rows.length + ' Monate';
+ const count = rows.length + ' months';
  const partial = rows.some(r => r.archive) && (rows.length !== 12 || Object.values(totals).some(value => value === null));
- return partial ? '<span class="historycoverage">' + count + ' · unvollständig</span>' : '<small>' + count + '</small>';
+ return partial ? '<span class="historycoverage">' + count + ' · incomplete</span>' : '<small>' + count + '</small>';
 }

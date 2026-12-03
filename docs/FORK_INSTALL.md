@@ -1,38 +1,36 @@
-# Installationsprotokoll für Agenten
+# Agent installation protocol
 
-## Eingaben und Vorbedingungen
+## Required inputs
 
-- Autorisierter Checkout des Forks oder verifiziertes Laufzeitpaket. Python 3.11+. Führe Befehle aus dem Projekt- oder Build-Root aus.
-- Start- und Endmonat als `YYYY-MM-01`. Der Endmonat ist exklusiv. Setze den Start ausdrücklich, damit der Standardwert der Systemuhr die Eingabe nicht ersetzt.
-- Neuer DB-Pfad außerhalb des Codeverzeichnisses. Bei bestehender Instanz gilt stattdessen der [Betriebsablauf](AGENT_OPERATIONS.md).
-- Für Drive den privaten Zielordner identifizieren. Bei eingeschränkten Berechtigungen den lokalen Status erhalten und die konkrete fehlende Fähigkeit melden.
+- An authorized checkout of the fork or a verified runtime package. Use Python 3.11 or later and run commands from the project or package root.
+- A start month and an exclusive end month in `YYYY-MM-01` format. Supply the start explicitly to avoid relying on the machine clock.
+- A new database path outside the code directory. Use [Agent operations](AGENT_OPERATIONS.md) for an existing instance.
+- For Drive publication, identify the exact private target folder and check your capabilities. If a capability is missing, preserve the local result and report the blocker.
 
-## Initialisieren
+## Create the instance
 
 ```sh
-python tools/init_instance.py --db ../finanzplan-daten/work.sqlite \
+python tools/init_instance.py --db ../finance-data/work.sqlite \
   --start 2030-01-01 --until 2031-01-01
 python finance_dashboard/migration/actions.py describe \
-  --db ../finanzplan-daten/work.sqlite
+  --db ../finance-data/work.sqlite
 ```
 
-Die Beispielmonate sind synthetisch. Der Setup-Befehl erstellt Revision 1 mit einer neuen Instanz-ID und schützt vorhandene Dateien vor Überschreiben. Wähle bei einem vorhandenen Ziel entweder den bestehenden Betriebsablauf oder einen ausdrücklich gewünschten neuen Dateipfad.
+These dates are synthetic. Initialization creates revision 1 with a new instance ID and refuses to overwrite a file. If the target already exists, confirm that it is the intended existing instance or choose a separate path for a requested new one.
 
-## Optionale Startkonfiguration
+## Optional initial configuration
 
-Übergib eine private Datei mit `--config PFAD`. Die äußeren Schlüssel sind optional. [Synthetische Beispielkonfiguration](../examples/instance-setup.json).
+Pass a private JSON file with `--config PATH`. All top-level keys are optional. [Synthetic setup example](../examples/instance-setup.json)
 
-| Schlüssel | Form und Bedeutung |
+| Key | Shape and meaning |
 | --- | --- |
-| `categories` | Liste eindeutiger, nichtleerer Kategorien. Standard ist `Haushalt`. |
-| `accounts` | Liste von Objekten mit `id` und `name`, jeweils nichtleere Strings. Optional `institution`, `account_type`, `ownership`. Eigentümer ist `household`, `person_a` oder `person_b`. `space` und `joint_bank_account` erscheinen in der Beitragsansicht. Verwende die Konto-ID in Actions. |
-| `openings` | Mapping von `household`, `person_a` oder `person_b` auf bestätigte Anfangsbeträge als vorzeichenbehaftete EUR-Dezimalstrings. Ausgelassene Scopes bleiben unbekannt. |
-| `actions` | Geordnete Liste aus Objekten mit exakt `action` und `values`. Die Initialisierung wendet sie auf die neu erzeugte DB innerhalb von Revision 1 an. Spätere Änderungen verwenden den vollständigen [Action-Vertrag](FORK_ACTIONS.md). |
+| `categories` | Unique, non-empty category names. The default is `Household`. |
+| `accounts` | Objects with non-empty string `id` and `name`. Optional fields are `institution`, `account_type`, and `ownership`. Ownership is `household`, `person_a`, or `person_b`. Account types `space` and `joint_bank_account` appear in the contributions view. Use account IDs in actions. |
+| `openings` | Map `household`, `person_a`, or `person_b` to confirmed opening balances as signed EUR decimal strings. Omit unknown scopes. |
+| `actions` | Ordered objects with exactly `action` and `values`. Initialization applies them to the new database within revision 1. Use the full [Action contract](FORK_ACTIONS.md) for later changes. |
 
-Übernimm nur bestätigte Werte. Erhebe für beide Personen das Einkommen für jeden Monat im Zeitraum, auch wenn ein Monat tatsächlich null ist. Ein fehlender Wert bleibt offen. Solange Einkommen fehlt, können Actions erfasst werden, aber der Report stellt einen Einrichtungsstatus anstelle der vollständigen Basisplanung dar.
+Supply confirmed inputs only. Collect monthly income for both people over the entire period, including months with explicitly confirmed zero income. Until the inputs are complete, actions can be saved and the dashboard displays setup instructions. The portable CLI sets categories, accounts, and opening balances at setup. If asked to change them later, clarify the intended change and preserve the existing instance.
 
-Kategorien, Konten und Anfangswerte sind Setup-Eingaben. Das portable CLI bietet dafür keine eigenen Stammdaten-Actions. Erzeuge zur späteren Stammdatenpflege nicht still eine Ersatzinstanz. Kläre die gewünschte Änderung, falls die unterstützten Actions dafür nicht reichen.
+## Verify the result
 
-## Abnahme
-
-Notiere Instanz-ID, Revision, Zeitraum und die vorgesehenen Scopes. Prüfe die zurückgegebenen Stammdaten mit `describe` und kontrolliere mindestens einen Monat per `show-month`. Sobald der Plan vollständig ist, berechne ihn lokal nach [Betriebsablauf](AGENT_OPERATIONS.md). Veröffentliche bei entsprechendem Auftrag über das [Drive-Protokoll](FORK_PUBLISH.md).
+Record the instance ID, revision, horizon, and intended scopes. Check the configured values with `describe` and inspect a month with `show-month`. When the required income inputs are present, compute a local plan using [Agent operations](AGENT_OPERATIONS.md). Publish only when requested, using the [Drive protocol](FORK_PUBLISH.md).

@@ -1,53 +1,53 @@
-# Drive-Protokoll für Agenten
+# Drive protocol for agents
 
-## Ziel und Zugriff prüfen
+## Resolve the destination
 
-Der Auftrag muss den privaten Drive-Ordner eindeutig bestimmen. Verwende die ID aus dessen URL als `FOLDER_ID`. Verifiziere die Elternordner und Dateinamen über Drive-Metadaten. Für Leseaufträge brauchst du Originaldownloads und Python. Zur Veröffentlichung kommen Upload neuer Dateien und gegebenenfalls das Ersetzen des bestehenden Pointers per Datei-ID hinzu. Erstelle keine öffentlichen Links und ändere keine Freigaben als Teil der Veröffentlichung.
+Use the private Drive folder explicitly identified in the request. Set `FOLDER_ID` to the ID from its URL. Verify parent folders and filenames using Drive metadata. Reading requires original-file downloads and Python. Publishing also requires uploading new files and replacing the existing pointer by file ID. Keep the existing sharing permissions.
 
-Arbeite mit genau einem Writer. Der Bytevergleich vor dem Umschalten erkennt einen zwischenzeitlichen Wechsel, bildet aber keine atomare Sperre. Nutze ein leeres lokales Ziel für jede Veröffentlichung und jedes Readback. Behalte den vorigen Stand und seine Artefakte.
+Use one writer at a time. Comparing pointer bytes before activation detects an intervening change but is not an atomic lock. Use fresh local staging and readback directories. Preserve the previous publication and its artifacts.
 
-## Bestehenden Stand laden
+## Load the active publication
 
-1. Ermittle `instance.current.json` direkt im angegebenen Ordner. Bei doppeltem Namen oder unklarer Zuordnung abbrechen. Lade die Originalbytes, sichere sie zum Vergleich und lese Instanz-ID, Ordner-ID, Veröffentlichungs-ID und Datenrevision.
-2. Lade das im Pointer per `file_id` referenzierte Manifest. Prüfe Dateiname, Größe und SHA-256 gegen den Pointer und den Elternordner in Drive. Lade genau die referenzierten Artefakte der Rollen `database`, `dashboard`, `build`, `instructions` anhand ihrer `file_id`. Behalte die Originalnamen in einem separaten lokalen Readback-Ordner.
-3. Verwende `verify` aus einem passenden vertrauenswürdigen Checkout oder Runtime-Stand.
+1. Locate `instance.current.json` directly in the target folder. Stop if multiple files have that name or the match is ambiguous. Save its original bytes. Read the instance ID, folder ID, publication ID, and revision.
+2. Fetch the manifest by its `file_id`. Check its name, size, SHA-256, and Drive parent folder. Fetch the four referenced artifacts by file ID: `database`, `dashboard`, `build`, and `instructions`. Retain the original filenames in an empty local readback directory.
+3. Run this command from a trusted compatible checkout or verified runtime.
 
    ```sh
    python tools/portable_publication.py verify --directory "$READBACK" --folder-id "$FOLDER_ID"
    ```
 
-   Der Befehl überprüft Ordner-ID, Übereinstimmung von Pointer und Manifest, Namen, Größen und Hashes, DB-Identität und Revision, SQLite-Integrität und die Build-Dateien. Die Elternordner und die Herkunft nach Datei-ID überprüfst du über Drive. Entpacke nach erfolgreicher Prüfung den Build in ein leeres lokales Verzeichnis. Verwende dessen Code für die weitere Arbeit. Kopiere die DB zur Pflege an einen separaten Arbeitspfad.
+   The command verifies pointer and manifest agreement, file names, sizes and hashes, database identity and revision, SQLite integrity, and build contents. Check Drive parents and provenance by file ID separately. After verification, extract the runtime to a fresh directory and use that code. Copy the database to a separate working path before writing.
 
-## Erstveröffentlichung oder Aktualisierung vorbereiten
+## Prepare a publication
 
-Bei der Erstveröffentlichung darf kein Pointer existieren. Bei einer Aktualisierung sichere zuerst den aktuellen Stand. Führe `stage` aus einem sauberen Git-Checkout der neutralen Ausgabe oder dem entpackten, verifizierten Build aus. Definiere `STAGE` als neues Verzeichnis außerhalb des Codes und `DB` als geprüfte Arbeitsdatei.
+For the initial publication, verify that the pointer is absent. For an update, save the current pointer first. Run `stage` from a clean Git checkout or the unpacked verified runtime. Set `STAGE` to a new directory outside the source tree and `DB` to the validated working database.
 
 ```sh
 python tools/portable_publication.py stage --db "$DB" --output "$STAGE" --folder-id "$FOLDER_ID"
 ```
 
-Lies `staged.json`. Prüfe Instanz-ID, Revision und Zielordner. Die SQLite-Datei ist eine konsistente Momentaufnahme, das Dashboard wird daraus abgeleitet. Öffne das HTML bei Bedarf lokal. Im Zustand `missing_income` zeigt es die Einrichtungsansicht.
+Review `staged.json` for the correct instance, revision, and folder. The dashboard is derived from the bundled SQLite snapshot. If monthly income is incomplete, it displays setup instructions.
 
-## Artefakte hochladen und Pointer zuletzt umschalten
+## Upload artifacts and activate the pointer
 
-1. Lade die vier in `staged.json` referenzierten Artefakte unter ihren vorgesehenen Namen unveränderlich hoch. Lade die Originale zur Kontrolle wieder herunter und vergleiche Größe und SHA-256. Stelle über Metadaten sicher, dass jede Datei im Zielordner liegt. Erstelle lokal eine JSON-Datei `IDS` mit exakt den vier Rollenschlüsseln und den tatsächlichen Datei-IDs als Stringwerten.
-2. Erzeuge das Manifest, lade es unter dem ausgegebenen Namen hoch und verifiziere den Originaldownload. Erfasse seine tatsächliche Datei-ID als `MANIFEST_ID`.
+1. Upload the four immutable files under the names in `staged.json`. Download the originals again, compare sizes and SHA-256, and verify Drive parents. Create a local JSON file at `IDS` with exactly the four artifact roles as keys and their actual Drive file IDs as string values.
+2. Generate the manifest, upload it under the generated name, and verify its original download. Set `MANIFEST_PATH` to the local file and `MANIFEST_ID` to the uploaded file ID. Then generate the pointer.
 
    ```sh
    python tools/portable_publication.py manifest --directory "$STAGE" --ids "$IDS"
    python tools/portable_publication.py pointer --manifest "$MANIFEST_PATH" --manifest-id "$MANIFEST_ID"
    ```
 
-3. Unmittelbar vor dem Pointer-Update den Inhalt im Zielordner erneut prüfen. Bei einer Erstveröffentlichung ist der Pointer weiterhin abwesend. Bei einem Update müssen seine Originalbytes mit der gesicherten Ausgangsversion identisch sein. Bei Abweichung abbrechen, lokale Ergebnisse erhalten und den neuen Stand prüfen.
-4. Übertrage `instance.current.json` zuletzt. Ersetze bei einem Update die Dateiversion des bestehenden Pointers anhand seiner ID. Lade anschließend den vollständigen Stand erneut wie oben beschrieben und führe `verify` aus. Vergleiche Veröffentlichungs-ID und Revision mit dem vorbereiteten Stand. Gib den Dashboard-Link aus den verifizierten Drive-Metadaten zurück.
+3. Immediately before replacing the pointer, check the target folder again. On the first publication the pointer is still absent. For an update, the current pointer bytes must match the saved original. If they differ, stop, preserve the working revision, and investigate the intervening change.
+4. Upload `instance.current.json` last. During an update, replace the contents of the existing pointer using its file ID. Download the active publication to a new local directory and run `verify`. Match its publication ID and revision to the intended result. Return the dashboard link from verified Drive metadata.
 
-## Fehlerbehandlung und Wiederherstellung
+## Recover or restore
 
-| Situation | Vorgehen |
+| Situation | Action |
 | --- | --- |
-| Upload oder lokaler Build scheitert vor dem Pointer-Wechsel | Die aktive Veröffentlichung bleibt erreichbar. Behalte die lokale Arbeitsrevision und setze am fehlgeschlagenen Schritt an. |
-| Pointer-Update meldet einen unklaren Fehler | Lade den Pointer erneut und entscheide anhand der tatsächlichen Veröffentlichungs-ID und des verifizierten Readbacks. |
-| Hash-, Ordner- oder Revisionskonflikt | Stoppe die Veröffentlichung. Identifiziere das betroffene Artefakt und lade die Originaldatei bzw. den aktuellen Pointer erneut. Ersetze keine referenzierten Artefakte anhand bloßer Namensähnlichkeit. |
-| Autorisierter Rollback | Verifiziere das ältere Manifest und seine Artefakte als vollständigen Stand derselben Instanz. Erzeuge in einem neuen lokalen Verzeichnis einen Pointer für die bestehende Manifest-ID. Vergleiche den aktuellen Pointer erneut, ersetze ihn zuletzt und führe den Readback aus. |
+| Local build or upload fails before pointer activation | Retain the working revision and resume the failing stage. The previous pointer remains active. |
+| Pointer update result is unclear | Fetch the pointer again and verify the referenced publication to determine which state is active. |
+| Hash, folder, or revision conflict | Stop. Identify the specific artifact and fetch the original or active pointer again. Use file IDs and verified hashes to resolve ambiguity. |
+| Authorized restore | Verify the older manifest and all its artifacts as a complete publication of the same instance. Copy that manifest into a fresh local directory and generate a pointer using its existing Drive ID. Compare the current pointer before replacing it and verify the resulting readback. |
 
-Bei einer fehlenden oder widersprüchlichen Veröffentlichung lege keine Ersatzinstanz an. Bewahre alte Manifeste und referenzierte Dateien für die Wiederherstellung auf. Eine neue lokale Revision allein belegt keinen veröffentlichten Stand.
+Retain previous manifests and artifacts for recovery. A newly committed local database revision is separate from an active verified Drive publication.

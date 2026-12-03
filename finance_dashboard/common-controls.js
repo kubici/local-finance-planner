@@ -6,7 +6,7 @@ function updatePeriodCaption(){
   document.getElementById('periodCaption').textContent=label(rows[0].month)+' – '+label(rows.at(-1).month);
   return;
  }
- const period=selectedPeriod();document.getElementById('periodCaption').textContent=label(period.start)+' – '+label(period.end)+' · Aktueller Monat immer enthalten';}
+ const period=selectedPeriod();document.getElementById('periodCaption').textContent=label(period.start)+' – '+label(period.end)+' · Includes the current month';}
 function refreshPeriod(){changeRange();renderLarge();renderTransfers();updatePeriodCaption();}
 function applyPeriodPreset(preset){const anchor=document.getElementById('dashboardView').hidden?today:all[currentIndex].month;const month=Number(anchor.slice(5,7));syncPastOptions(preset==='year'?month-1:0);future.value=preset==='year'?String(12-month):preset;refreshPeriod();document.querySelectorAll('[data-preset]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.preset===preset));}
 function showFinanceView(view){activeView=view;for(const name of ['dashboard','fixed','large','transfers']){document.getElementById(name+'View').hidden=name!==view;document.getElementById(name+'Controls').hidden=name!==view;}document.getElementById('periodControls').hidden=view==='fixed';document.getElementById('fixedPeriodHint').hidden=view!=='fixed';document.getElementById('fixedFilter').open=false;document.getElementById('largeFilter').open=false;document.querySelectorAll('[data-view]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.view===view));if(view==='dashboard')render();else{syncPastOptions();updatePeriodCaption();if(view==='fixed')renderFixed();else if(view==='large')renderLarge();else renderTransfers();}}

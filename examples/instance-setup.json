@@ -1,10 +1,10 @@
 {
-  "categories": ["Haushalt"],
-  "accounts": [{"id": "haushalt", "name": "Haushaltskonto", "account_type": "joint_bank_account"}],
+  "categories": ["Household"],
+  "accounts": [{"id": "household", "name": "Household account", "account_type": "joint_bank_account"}],
   "openings": {"household": "400.00"},
   "actions": [
     {"action": "income.set_period", "values": {"owner": "person_a", "valid_from": "2030-01-01", "valid_to": "2031-01-01", "amount": "1300.00"}},
     {"action": "income.set_period", "values": {"owner": "person_b", "valid_from": "2030-01-01", "valid_to": "2031-01-01", "amount": "1200.00"}},
-    {"action": "fixed.create", "values": {"name": "Beispielmiete", "category": "Haushalt", "planning_mode": "included", "enabled": true, "amount": "520.00", "basis": "monthly", "kind": "expense", "allocation": "equal", "account": "haushalt", "valid_from": "2030-01-01"}}
+    {"action": "fixed.create", "values": {"name": "Example rent", "category": "Household", "planning_mode": "included", "enabled": true, "amount": "520.00", "basis": "monthly", "kind": "expense", "allocation": "equal", "account": "household", "valid_from": "2030-01-01"}}
   ]
 }

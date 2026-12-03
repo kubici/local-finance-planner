@@ -34,8 +34,8 @@ def list_data(db, records):
                     allocation=s['allocation'];person_a=allocation in ['person_a','equal','income_ratio'];person_b=allocation in ['person_b','equal','income_ratio']
                     previous=next((c for state in old_fixed.get(p['id'],{}).get('states',[]) if state['from']<=m and (not state['to'] or m<state['to']) for c in state['components'] if c['account']==s['account'] and c['person_a']==person_a and c['person_b']==person_b),{})
                     cs.append({'amount':core.display(amount),'monthly':core.display(monthly),'exact_monthly':str(monthly),
-                      'billing':'Jährlich' if s['basis']=='annual' else 'Monatlich','account':s['account'] or 'Nicht zugeordnet',
-                      'person_a':person_a,'person_b':person_b,'allocation':{'equal':'50/50','person_a':'Person A','person_b':'Person B','income_ratio':'Nach Einkommen','unassigned':'Noch offen'}[allocation],
+                      'billing':'Annual' if s['basis']=='annual' else 'Monthly','account':s['account'] or 'Unassigned',
+                      'person_a':person_a,'person_b':person_b,'allocation':{'equal':'50/50','person_a':'Person A','person_b':'Person B','income_ratio':'By income','unassigned':'Pending'}[allocation],
                       'shared':previous.get('shared'), 'kind':s['kind']})
                     refs.extend(json.loads(s['source_refs']))
             intervals.append({'from':m,'to':points[i+1] if i+1<len(points) else None,'components':cs,

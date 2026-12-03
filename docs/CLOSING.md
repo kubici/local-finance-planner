@@ -1,10 +1,10 @@
-# Monatsabschluss und CSV-Abgleich für Agenten
+# Agent month-end reconciliation
 
-Verwende diesen Ablauf für einen ausdrücklich beauftragten Abgleich. Der Prüfreport enthält mögliche Zuordnungen zu Planwerten, Umbuchungen oder Erstattungen. Behandle sie als Kandidaten und lege dem Auftraggeber Konflikte und offene Zuordnungen zur Entscheidung vor.
+Use this workflow for a requested reconciliation. Review possible matches to plan items, internal transfers, and reimbursements with the requester. The matches are candidates.
 
-## Report erzeugen
+## Generate a review report
 
-Die Arbeits-DB muss eine berechenbare Basisplanung liefern. CSV-Dateien, Konfiguration, Report und Freigabe liegen außerhalb des Repositories. Verwende `start` und das exklusive `end` als Monatsanfänge. Pfade in `sources` beziehen sich auf das Verzeichnis der Konfiguration.
+The working database must have a calculable base plan. Store CSVs, configuration, reports, and approvals outside the repository. Set the inclusive `start` and exclusive `end` to month-start dates. Paths in `sources` are relative to the configuration file.
 
 ```json
 {
@@ -12,29 +12,28 @@ Die Arbeits-DB muss eine berechenbare Basisplanung liefern. CSV-Dateien, Konfigu
   "end": "2030-02-01",
   "sources": [
     {
-      "id": "beispiel-jan",
-      "path": "beispiel.csv",
-      "account": "haushalt",
-      "delimiter": ";",
-      "decimal_separator": ",",
-      "columns": {"date": "Buchungstag", "amount": "EUR"}
+      "id": "sample-january",
+      "path": "example.csv",
+      "account": "household",
+      "delimiter": ",",
+      "columns": {"date": "Booking date", "amount": "EUR"}
     }
   ]
 }
 ```
 
-Bei abweichenden Quellen kann die Spezifikation `encoding`, `date_format`, `group_separator` und `currency` setzen. Die Spaltenabbildung kann zusätzlich `currency`, `reference`, `external_id` und `category` enthalten. Optional ordnet `categories` CSV-Werte den im [Quellcode](../finance_dashboard/migration/closing.py) definierten Klassen zu.
+Use optional source settings `encoding`, `date_format`, `decimal_separator`, `group_separator`, and `currency` when needed. The column mapping also accepts `currency`, `reference`, `external_id`, and `category`. Optional `categories` maps CSV categories to supported classes in the [parser](../finance_dashboard/migration/closing.py).
 
 ```sh
 python finance_dashboard/migration/closing.py --db "$DB" stage \
   --config "$CONFIG" --output "$REPORT"
 ```
 
-Sichere die ausgegebene Prüfsumme `report_sha256` und die Revision. Berichte über `source_conflicts`, passende Kandidaten und SOLL-/IST-Abweichungen. Prüfe explizit, ob ein Vorgang schon im IST enthalten ist, bevor du daraus Änderungen ableitest.
+Save the output `report_sha256` and revision. Review `source_conflicts`, suggested matches, and actual versus projected balance differences. Confirm whether each relevant transaction is already represented in an observed balance before proposing an edit.
 
-## Freigegebene Änderungen anwenden
+## Apply approved changes
 
-Die Freigabedatei enthält `confirmed: true`, `report_sha256`, `request_id`, `reason` und `changes`. Optionale `transaction_decisions` ordnen echte Transaktions-IDs aus dem Report jeweils einem Objekt mit booleschem `already_in_ist` und einer nichtleeren `note` zu. Jede Änderung enthält exakt `action`, `values`, `reason` und `phase`. Verwende `historical` für das Abschlussintervall oder `future` ab dessen exklusivem Ende. Prüfe die für die Phase erlaubten Actions im [Quellcode](../finance_dashboard/migration/closing.py). Bei reinem Abgleich reicht der Report.
+The approval file contains `confirmed: true`, `report_sha256`, `request_id`, `reason`, and `changes`. Optional `transaction_decisions` maps actual report transaction IDs to objects with a Boolean `already_in_ist` field and a non-empty `note`. Each change has exactly `action`, `values`, `reason`, and `phase`. Use `historical` for the closing interval and `future` starting from its exclusive end. See the [phase-specific action lists](../finance_dashboard/migration/closing.py). For a review-only request, stop after producing the report.
 
 ```sh
 python finance_dashboard/migration/closing.py --db "$DB" apply \
@@ -43,4 +42,4 @@ python finance_dashboard/migration/closing.py --db "$DB" apply \
   --report "$REPORT" --approval "$APPROVAL" --commit
 ```
 
-Der erste Aufruf ist eine Vorschau. Führe den zweiten erst nach Prüfung der bestätigten Änderungen aus. Der Batch erhöht die Revision einmal und wird bei Fehlern vollständig verworfen. Hat sich die Revision seit dem Report geändert, erstelle einen neuen Report und prüfe die Änderungen erneut mit dem Auftraggeber. Bankexporte und der Abschlussreport verbleiben im privaten Arbeitsbereich.
+The first invocation previews the changes. Check the preview and the approved decisions before committing. A successful batch advances the revision once. Failure rolls back the batch. If the underlying revision changed, regenerate the report and reconfirm the changes. Keep bank exports and review reports in the authorized private workspace.

@@ -26,7 +26,7 @@ def create(output, start, until, config=None):
     config = {} if config is None else config
     if not isinstance(config, dict) or config.keys() - {'categories', 'accounts', 'openings', 'actions'}:
         raise ValueError('INVALID_SETUP_CONFIG')
-    categories = config.get('categories', ['Haushalt'])
+    categories = config.get('categories', ['Household'])
     if not strings(categories) or len(set(categories)) != len(categories):
         raise ValueError('INVALID_CATEGORIES')
     accounts = config.get('accounts', [])

@@ -1,4 +1,4 @@
-"""Pure monthly legacy BAR projection. Exact arithmetic; no storage or LLM.
+"""Pure monthly legacy Balance projection. Exact arithmetic; no storage or LLM.
 This is budget-driven continuity, not a dated bank-payment forecast.
 """
 from fractions import Fraction

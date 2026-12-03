@@ -1,19 +1,19 @@
-# Arbeitsanweisungen für Finanzplaner-Agenten
+# Finance Planner agent instructions
 
-Gilt für dieses Repository und das daraus gepackte Laufzeitpaket. Verwende Python 3.11+ zur Berechnung. Gib alle Finanzwerte, Konten, Berichte und Anfragen nur im autorisierten Kontext aus. Speichere sie außerhalb des Git-Checkouts. Committe ausschließlich Programmcode, Dokumentation und synthetische Beispiele.
+These instructions apply to this repository and its packaged runtime. Use Python 3.11 or later for calculations. Keep financial records, source files, requests, and generated reports outside the Git checkout and within the authorized workspace or private Drive folder. Commit only source code, documentation, and synthetic examples.
 
-## Einstieg pro Auftrag
+## Route each request
 
-| Auftrag | Einstieg | Abschluss |
+| Request | Read first | Completion evidence |
 | --- | --- | --- |
-| Neue Instanz | [Installationsprotokoll](docs/FORK_INSTALL.md) | Neue Instanz-ID, Revision und validierter Planungsstatus |
-| Bestehende Instanz lesen | [Betriebsablauf](docs/AGENT_OPERATIONS.md) | Antwort aus der geprüften Revision |
-| Daten ändern | [Betriebsablauf](docs/AGENT_OPERATIONS.md) und [Action-Vertrag](docs/FORK_ACTIONS.md) | Geprüfte Arbeitsrevision und, falls beauftragt, verifizierter Drive-Stand |
-| Veröffentlichen oder wiederherstellen | [Drive-Protokoll](docs/FORK_PUBLISH.md) | Aktueller Pointer aus Drive erneut gelesen und verifiziert |
-| Monatsabschluss | [Abschlussprotokoll](docs/CLOSING.md) | Prüfreport oder freigegebene Änderung mit geprüfter Revision |
+| Set up a new instance | [Installation](docs/FORK_INSTALL.md) | Instance ID, revision, planning period, and validation status |
+| Read an existing instance | [Operations](docs/AGENT_OPERATIONS.md) | Answer based on a verified revision |
+| Change records | [Operations](docs/AGENT_OPERATIONS.md) and [Action contract](docs/FORK_ACTIONS.md) | Checked working revision and verified publication if requested |
+| Publish or restore | [Drive protocol](docs/FORK_PUBLISH.md) | Verified readback of the active pointer and referenced files |
+| Reconcile a month | [Month-end workflow](docs/CLOSING.md) | Review report or approved changes and resulting revision |
 
-Identifiziere zuerst, ob eine neue Instanz, eine lokale Datei oder ein konkreter Drive-Ordner gemeint ist. Frage gezielt nach fehlenden fachlichen Werten oder dem Zielordner. Die Instanzdaten bestimmen Personen-Zuordnungen, Konten, Kategorien und Regeln. Beispiele und frühere Sitzungen sind keine Datenquelle.
+Identify the requested instance first. Ask for the local database path or explicit private Drive folder when it is missing. Derive person assignments, accounts, categories, and rules from the verified instance and the current request. Ask for missing financial inputs. Use zero only when it is an actual value.
 
-Bei einem reinen Leseauftrag beschränke dich auf Abfragen und lokale Berechnungen. Bearbeite bei Änderungsaufträgen eine getrennte Arbeitskopie. Lass fehlende Beträge offen. Verwende einen expliziten Nullwert nur als tatsächliche Angabe. Wende Actions mit geprüfter Vorschau und Revisionskontrolle an. Zahlungen und Überweisungen verbleiben außerhalb des Tools.
+For read-only requests, query and calculate without publishing. For writes, use a separate working copy and check each action preview against the expected revision. Give amounts and reports only in the authorized context. The planner calculates planned contributions and does not execute payments.
 
-Bei Änderungen am Repository prüfe Markdown-Links und aktualisiere das Laufzeitinventar `PORTABLE`, wenn Dateien zum Paket hinzukommen. Prüfe neue Beispiele mit synthetischen Daten. Das öffentlich sichtbare README ist der Einstieg für Menschen. Technische Betriebsanweisungen gehören nach `AGENTS.md`, `docs/` oder in den Skill.
+When changing the repository, verify relative links, keep `PORTABLE` in sync with files required by the runtime, and run changed examples with synthetic data. Keep the main README focused on the human workflow. Put technical instructions in `AGENTS.md`, `docs/`, or the skill.

@@ -127,9 +127,9 @@ def plan_candidates(plan):
         for position, amount in row['entries']:
             descriptor = plan['positions'][position]
             kind = descriptor['group']
-            if kind not in {'Einkommen', 'Fixkosten', 'Große Ausgabe', 'Vermögensumschichtung'}:
+            if kind not in {'Income', 'Recurring costs', 'Large expense', 'Asset reallocation'}:
                 continue
-            signed = Decimal(amount) * (-1 if kind in {'Fixkosten', 'Große Ausgabe'} else 1)
+            signed = Decimal(amount) * (-1 if kind in {'Recurring costs', 'Large expense'} else 1)
             result[(row['month'], signed)].append({'position': position, 'name': descriptor['name'],
                                                    'group': kind, 'account': descriptor['account'],
                                                    'service_month': row['month']})
@@ -184,7 +184,7 @@ def report(db, config, directory):
     for scenario, plan in scenario_plans.items():
         differences[scenario] = {scope: [{'month': r['month'], 'soll': r['soll'], 'ist': r['ist'],
                                          'deviation': r['deviation'],
-                                         'note': 'IST is an aggregate anchor; transaction inclusion needs confirmation.'}
+                                         'note': 'Actual is an aggregate anchor; transaction inclusion needs confirmation.'}
                                         for r in scope_data['rows'] if start <= r['month'] < end]
                                  for scope, scope_data in plan['scopes'].items()}
     return {'format': REPORT_FORMAT, 'revision': basis['revision'], 'source_sha256': basis['source_sha256'],

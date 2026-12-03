@@ -42,7 +42,7 @@
   "finance_dashboard/status-filters.js",
   "finance_dashboard/transfers-view.html",
   "finance_dashboard/transfers-view.js",
-  "skills/finanzplan/SKILL.md",
+  "skills/finance-planner/SKILL.md",
   "tools/init_instance.py",
   "tools/portable_publication.py",
   "tools/refresh_publication.py",

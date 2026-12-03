@@ -1,4 +1,4 @@
-"""Manual monthly income and BAR observations, not a bank/payment ledger."""
+"""Manual monthly income and Balance observations, not a bank/payment ledger."""
 from datetime import date
 from decimal import Decimal
 import re
@@ -79,7 +79,7 @@ def mutate(db,action,v,E):
         required={'scope','month','amount'} if action=='bar.set_ist' else {'scope','month'}
         if set(v)!=required:raise E('INVALID_ACTION_VALUES')
         horizon(db,v['month'],E)
-        if v['scope'] not in scopes(db):raise E('INVALID_BAR_SCOPE: kein bestätigter Anfangswert')
+        if v['scope'] not in scopes(db):raise E('INVALID_BAR_SCOPE: no confirmed opening balance')
         amount=money(v['amount'],E,True) if action=='bar.set_ist' else None
         old={'scope':v['scope'],'month':v['month'],'amount':read_ist(db,v['scope'],v['month'])};new={**old,'amount':amount}
         if (old['amount'] is None and amount is None) or (old['amount'] is not None and amount is not None and Decimal(old['amount'])==Decimal(amount)):raise E('NO_CHANGE')
@@ -91,7 +91,7 @@ def mutate(db,action,v,E):
         horizon(db,v['month'],E)
         if any(not isinstance(v[k],dict) or not v[k] for k in ['income','ist'] if k in v):raise E('INVALID_MONTH_VALUES')
         if set(v.get('income',{}))-set(owners(db)):raise E('INVALID_OWNER')
-        if set(v.get('ist',{}))-set(scopes(db)):raise E('INVALID_BAR_SCOPE: kein bestätigter Anfangswert')
+        if set(v.get('ist',{}))-set(scopes(db)):raise E('INVALID_BAR_SCOPE: no confirmed opening balance')
         # Validate all values before writing any record; the outer transaction also rolls back failures.
         incoming={owner:money(a,E) for owner,a in v.get('income',{}).items()}
         observed={scope:money(a,E,True) for scope,a in v.get('ist',{}).items()}

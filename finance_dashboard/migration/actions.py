@@ -43,7 +43,7 @@ def connect(path, readonly=False):
 
 def initialize(source, target):
     target=Path(target)
-    if target.exists(): raise ActionError('TARGET_EXISTS: Arbeitskopie nicht überschreiben')
+    if target.exists(): raise ActionError('TARGET_EXISTS: the working copy already exists')
     # Exclusive creation: no accidental overwrite, including concurrent initializations.
     with target.open('xb'): pass
     try:
@@ -64,7 +64,7 @@ def meta(db): return dict(db.execute('SELECT key,value FROM metadata'))
 
 def require_workspace(db):
     if meta(db).get('workspace')!='agent-actions-v1':
-        raise ActionError('READ_ONLY_CANDIDATE: erst init für eine Arbeitskopie verwenden')
+        raise ActionError('READ_ONLY_CANDIDATE: initialize a writable working copy first')
 
 def catalog(db):
     from monthly_actions import owners
@@ -79,17 +79,17 @@ def catalog(db):
         'large.update':{'required':['position_id','changes'],'changes':sorted(FIELDS)},
         'large.set_included':{'required':['position_id','enabled']},
         'fixed.create':{'required':['name','category','planning_mode','enabled','amount','basis','kind','allocation','valid_from'],'optional':['project','scenario','account','valid_to'],'kind':['expense','income','savings'],'allocation':['equal','person_a','person_b','income_ratio','unassigned']},
-        'fixed.change':{'required':['position_id','component','effective_from','changes'],'changes':['amount','basis','kind','allocation','account'],'note':'Leere changes reaktivieren eine beendete Komponente; bestehende Folgezustände bleiben erhalten.'},
-        'fixed.end':{'required':['position_id','component','effective_from'],'optional':['cancel_future'],'note':'Ein zukünftiger Folgezustand erfordert eine ausdrückliche Entscheidung zum Abbrechen.'},
-        'fixed.update':{'required':['position_id','changes'],'changes':['name','category','project','planning_mode','scenario','enabled'],'note':'Stammdaten und Einbeziehung gelten für die gesamte Position, auch rückwirkend.'},
-        'savings.set_period':{'required':['owner','valid_from','valid_to','method'],'conditional':{'fixed':['amount'],'income_percentage':['income_percentage','rounding_increment']},'optional_for_income_percentage':['cap','liquidity'],'note':'Datierte Regel ersetzt überlappende Abschnitte. Ende exklusiv; null offen. Bei begrenzter Vorgabe greift danach wieder die vorherige Regel.'},
-        'income.set':{'required':['owner','month','amount'],'note':'Genau ein Monat; keine automatische Fortschreibung.'},
-        'income.set_period':{'required':['owner','valid_from','valid_to','amount'],'note':'Expliziter Zeitraum; valid_to exklusiv und nicht null. Bestehende Monatswerte darin werden überschrieben.'},
-        'bar.set_ist':{'required':['scope','month','amount'],'note':'IST 0 ist ein tatsächlicher Wert; BAR darf negativ sein.'},
-        'bar.clear_ist':{'required':['scope','month'],'note':'IST entfernen und wieder SOLL fortschreiben.'},
+        'fixed.change':{'required':['position_id','component','effective_from','changes'],'changes':['amount','basis','kind','allocation','account'],'note':'An empty changes object reactivates an ended component and preserves later states.'},
+        'fixed.end':{'required':['position_id','component','effective_from'],'optional':['cancel_future'],'note':'Cancelling a scheduled later state requires an explicit decision.'},
+        'fixed.update':{'required':['position_id','changes'],'changes':['name','category','project','planning_mode','scenario','enabled'],'note':'Item details and inclusion apply to the entire item, including past periods.'},
+        'savings.set_period':{'required':['owner','valid_from','valid_to','method'],'conditional':{'fixed':['amount'],'income_percentage':['income_percentage','rounding_increment']},'optional_for_income_percentage':['cap','liquidity'],'note':'A dated rule replaces overlapping periods. The end is exclusive and null means open-ended. A previous rule can resume after a bounded override.'},
+        'income.set':{'required':['owner','month','amount'],'note':'Applies to exactly one month.'},
+        'income.set_period':{'required':['owner','valid_from','valid_to','amount'],'note':'Specify a period with an exclusive, non-null valid_to. Existing monthly values in the period are replaced.'},
+        'bar.set_ist':{'required':['scope','month','amount'],'note':'Zero is a valid observation and the balance can be negative.'},
+        'bar.clear_ist':{'required':['scope','month'],'note':'Remove the observation and resume the projection.'},
         'close.apply':{'required':['report_sha256','changes'],
-          'note':'Explizit freigegebene Einzelaktionen in einer Revision; siehe CLOSING.md.'},
-        'month.record':{'required':['month'],'optional':['income','ist'],'note':'Mindestens eines der nichtleeren Mappings; mehrere Monatswerte atomar speichern.'}},
+          'note':'Apply explicitly approved actions in one revision. See docs/CLOSING.md.'},
+        'month.record':{'required':['month'],'optional':['income','ist'],'note':'Provide at least one non-empty mapping. Values for one month are saved atomically.'}},
       'envelope_required':['request_id','action','expected_revision','reason','values'],
       'enums':{'planning_mode':['included','simulation','parked'],
         'kind':['expense','income','asset_release'],
@@ -97,13 +97,13 @@ def catalog(db):
         'category':sorted(set(json.loads(metadata.get('categories','[]'))) | {r[0] for r in db.execute('SELECT DISTINCT category FROM positions')}),
         'account':[r[0] for r in db.execute('SELECT id FROM accounts ORDER BY id')],
         'scenario':[r[0] for r in db.execute('SELECT id FROM scenarios ORDER BY id')]},
-      'conditional_required':'Bei included/simulation: Monat und Zuordnung; bei simulation zusätzlich scenario.',
+      'conditional_required':'Included or simulated items require a month and an allocation. Simulation also requires a scenario.',
       'fixed_basis':['monthly','annual'],
       'income_owners':owners(db),
       'bar_scopes':[r[0] for r in db.execute('SELECT scope FROM openings ORDER BY scope')],
-      'fixed_interval':'valid_to ist exklusiv; null ist offen. change wirkt bis zum vorhandenen Folgezustand. end wirkt auf die benannte Komponente.',
-      'amount_format':'Nichtnegativer EUR-Dezimalstring, maximal zwei Nachkommastellen; Art bestimmt Vorzeichen.',
-      'month_format':'YYYY-MM-01; ein Eintrag wirkt genau einen Monat.',
+      'fixed_interval':'valid_to is exclusive and null means open-ended. Changes apply until the next existing state. Ending applies to the named component.',
+      'amount_format':'Non-negative EUR decimal string with up to two fractional digits. The kind determines the sign.',
+      'month_format':'YYYY-MM-01. Each entry applies to one month.',
       'budget_periods':json.loads(db.execute("SELECT value FROM rules WHERE id='confirmed'").fetchone()[0]).get('variable_budget_periods',[]),
       'horizon':{k:meta(db)[k] for k in ['horizon_start','horizon_until']}}
 
@@ -118,6 +118,7 @@ def record(db,pid):
     elif len(states)==1:
         s=states[0];result.update({k:s[k] for k in ['amount','kind','allocation','account']});result['month']=s['valid_from']
     elif not states:
+        # Match the original archived sheet name for databases created before localization.
         archives=[json.loads(r[0]) for r in db.execute("SELECT payload FROM source_archive WHERE sheet='Ausgaben - Große Ausgaben'")]
         a=next((x for x in archives if x['id']==pid),None)
         if not a: raise ActionError('MISSING_LARGE_DETAILS')
@@ -253,7 +254,7 @@ def execute(path,request,preview=False):
             if prior['request_hash']!=fingerprint: raise ActionError('REQUEST_ID_CONFLICT')
             return {**json.loads(prior['result_json']),'replayed':True}
         rev=int(meta(db)['data_revision'])
-        if rev!=request['expected_revision']: raise ActionError('REVISION_CONFLICT: aktuelle Revision '+str(rev))
+        if rev!=request['expected_revision']: raise ActionError('REVISION_CONFLICT: current revision '+str(rev))
         before_plans=plans(path, allow_incomplete=True)
         action = request['action']
         values = request['values']
@@ -282,7 +283,7 @@ def execute(path,request,preview=False):
 def export(path,target,balance_derivations=None):
     # One consistent read snapshot for all scenario variants and record exports.
     target=Path(target)
-    if target.exists(): raise ActionError('TARGET_EXISTS: neues Snapshot-Verzeichnis verwenden')
+    if target.exists(): raise ActionError('TARGET_EXISTS: use a new snapshot directory')
     with tempfile.TemporaryDirectory() as td:
         snap=Path(td)/'snapshot.sqlite'
         with connect(path,True) as src,sqlite3.connect(snap) as dst: src.backup(dst)
